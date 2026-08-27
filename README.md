@@ -58,6 +58,8 @@ El plan completo de releases está en [docs/04-roadmap.md](docs/04-roadmap.md).
 
 Los archivos `.env*` no se versionan (ver `.gitignore`).
 
+> **Troubleshooting: error de conexión tras el login en local.** Si al loguearte el navegador salta a otro puerto (p. ej. 3100) y marca error, es que tu `.env` tiene `AUTH_URL` con un puerto viejo. Solución: borrar `AUTH_URL` y `NEXTAUTH_URL` del `.env` local (con `trustHost: true` Auth.js usa el host real de la petición y funciona en cualquier puerto). En producción sí se setean al dominio.
+
 ## Scripts útiles
 
 | Comando | Para qué sirve |

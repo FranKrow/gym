@@ -37,16 +37,16 @@ DB_PATH=/data/gym.db
 ```
 
 - `AUTH_SECRET` debe ser único y no rotar sin motivo: si cambia, se invalidan todas las sesiones activas.
-- `ADMIN_EMAIL` / `ADMIN_PASSWORD` solo crean el admin en el primer arranque si no existe; el seed no sobrescribe.
-- Estos valores quedan guardados en Dokploy y se inyectan en el contenedor en cada deploy.
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` son **bootstrap de un solo uso**: solo crean el admin en el primer arranque si no existe; el seed no sobrescribe y ninguna otra parte de la app los usa.
+- **Tras el primer login exitoso: borrarlas de la pestaña Environment.** El login se valida contra el hash en la BD, no contra la env. Guardalas en un gestor de contraseñas por si algún día se pierde la BD (volumen vacío) y hay que re-sembrar el admin: en ese caso se re-agregan temporalmente, se redeployea y se vuelven a sacar.
 
 ### 4. Volumen persistente para la base
 
-- En la pestaña Volumes (Storage), crear un **volumen nombrado** y montarlo en `/data`.
-- Punto de montaje: `/data`.
+- En pestaña **Advanced → Volumes/Mounts** (no hay una pestaña "Volúmenes" propia), en la sección de volúmenes elegir tipo **Volume Mount**.
+- Volume Name: `gym-data`. Mount Path: `/data`.
 - La app escribe la SQLite en `/data/gym.db` (por `DB_PATH=/data/gym.db`).
 
-> **Usar volumen nombrado, no bind mount.** El contenedor corre como usuario no-root (uid 1001) y el volumen nombrado hereda ese owner automáticamente. Un bind mount a un directorio del host conserva el owner del host y la app dará `SQLITE_CANTOPEN` a menos que el directorio del host pertenezca a uid 1001.
+> **Usar Volume Mount, no Bind Mount ni File Mount.** El contenedor corre como usuario no-root (uid 1001) y el volume nombrado hereda ese owner automáticamente. Un **Bind Mount** a un directorio del host conserva el owner del host y la app dará `SQLITE_CANTOPEN` a menos que el directorio del host pertenezca a uid 1001. El **File Mount** es para archivos de config puntuales, no para una carpeta de datos.
 
 Este es el paso que evita perder la base en cada redeploy (ver troubleshooting).
 
@@ -70,7 +70,7 @@ Este es el paso que evita perder la base en cada redeploy (ver troubleshooting).
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |
-| Tras un redeploy no hay socios ni admin, todo vacío | La BD se perdió: falta el volumen montado en `/data` (la base vivía en el filesystem del contenedor) | Crear el volumen apuntando a `/data` y redeployear; la app recrea la tabla y el admin en el arranque |
+| Tras un redeploy no hay socios ni admin, todo vacío | La BD se perdió: falta el volumen montado en `/data` (la base vivía en el filesystem del contenedor) | Crear el volumen apuntando a `/data`, **re-agregar temporalmente `ADMIN_EMAIL`/`ADMIN_PASSWORD` (bootstrap)** y redeployear; la app recrea la tabla y el admin en el arranque. Luego volver a sacar las variables |
 | El build falla en `npm install` (scripts de esbuild deshabilitados) | npm bloquea los install scripts de paquetes con binarios nativos | Correr `npm approve-scripts`, `npm install --install-scripts`, o habilitar la instalación de scripts en la config de build de la app |
 | El sitio responde 404/502 | Traefik apunta a un puerto distinto al del server | La imagen standalone expone el puerto 3000 interno; verificar que el puerto del contenedor en el dominio sea 3000 |
 | Certificado no emitido | El DNS de `gym.dafc.dev` aún no apunta al VPS | Verificar el registro A/CNAME, esperar propagación y redeployear |

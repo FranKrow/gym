@@ -3,20 +3,11 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import * as schema from "./schema";
+import { migrate as runMigrations } from "./migrate";
 
 export { schema };
 
-export const USERS_DDL = `
-  CREATE TABLE IF NOT EXISTS users (
-    id integer PRIMARY KEY AUTOINCREMENT,
-    name text NOT NULL,
-    email text NOT NULL UNIQUE,
-    password_hash text NOT NULL,
-    role text NOT NULL DEFAULT 'socio',
-    created_at integer NOT NULL,
-    updated_at integer NOT NULL
-  )
-`;
+export const migrate = () => runMigrations(sqlite);
 
 function createDb() {
   const dbPath = process.env.DB_PATH ?? "./data/gym.db";
@@ -32,7 +23,3 @@ type DbInstance = ReturnType<typeof createDb>;
 const globalForDb = globalThis as unknown as { __gymDb?: DbInstance };
 
 export const { sqlite, db } = (globalForDb.__gymDb ??= createDb());
-
-export function ensureSchema() {
-  sqlite.exec(USERS_DDL);
-}

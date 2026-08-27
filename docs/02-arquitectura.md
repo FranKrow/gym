@@ -34,32 +34,29 @@ next server (contenedor Docker, output standalone, archivo server.js)
 
 ## Modelo de datos
 
-### Actual (Release 0)
+### Actual (Release 1)
 
-Solo la tabla de usuarios, creada al arrancar el server con `CREATE TABLE IF NOT EXISTS` (corrección de esquema "lite", sin migrations separadas):
+Esquema versionado con **migraciones**: los `.sql` generados por `drizzle-kit generate` se aplican en orden al arrancar el server (runner propio en `src/db/migrate.ts`, tabla `drizzle_migrations` que registra cuáles ya corrieron). Reemplaza la corrección "lite" de Release 0 (`CREATE TABLE IF NOT EXISTS`); al migrar de una BD vieja, el runner detecta la tabla `users` ya existente y marca la migración `0000` como aplicada para no fallar.
 
-| Columna | Tipo | Notas |
+| Tabla | Columnas | Notas |
 | --- | --- | --- |
-| `id` | entero | primary key (autoincrement) |
-| `name` | texto | nombre del usuario |
-| `email` | texto | unique |
-| `passwordHash` | texto | hash bcrypt de la contraseña |
-| `role` | texto | `admin` \| `recepcion` \| `socio` |
-| `createdAt` | timestamp | |
-| `updatedAt` | timestamp | |
+| `users` | `id`, `name`, `email` (unique), `passwordHash`, `role` (`admin`\|`recepcion`\|`socio`), `createdAt`, `updatedAt`, `phone?`, `notes?`, `planId?` (FK a `plans`), `planExpiresAt?` | las columnas nuevas son nullable (ALTER seguro sobre BD con datos) |
+| `plans` | `id`, `name`, `priceCents` (entero, dinero en centavos), `durationDays`, `createdAt`, `updatedAt` | membresías con duración configurable |
 
-En el mismo arranque se siembra el primer admin a partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD` si aún no existe.
+El estado del socio es **derivado**: `planExpiresAt` nulo → *Sin plan*; futuro → *Activo*; pasado → *Vencido*. No hay histórico todavía (llega con pagos en Release 2).
+
+En el arranque también se siembra el primer admin a partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD` si aún no existe (bootstrap de un solo uso).
 
 ### Evolución prevista (nombres, sin detallar)
 
 | Release | Nuevas tablas |
 | --- | --- |
-| R1 | `socios`, `planes` y la asignación socio/plan |
+| R1 | `plans` + columnas de plan en `users` (hecho) |
 | R2 | `pagos` |
 | R3 | `clases` y `bookings` (reservas) |
 | R4 | `checkins` |
 
-El motor sigue siendo SQLite: el modelo crece agregando tablas, no cambiando de base.
+El motor sigue siendo SQLite: el modelo crece agregando tablas/en migraciones, no cambiando de base.
 
 ## SQLite con volumen en Dokploy (por qué la BD no vive en el contenedor)
 

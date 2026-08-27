@@ -25,17 +25,20 @@ Entregables clave:
 
 Deja funcionando: login y logout con el admin creado por env, base en volumen persistente en producción.
 
-## Release 1 — Socios y planes
+## Release 1 — Socios y planes (entregada)
 
 **Objetivo:** cargar el padrón de socios y sus planes.
 
 Entregables clave:
 
-- ABM de socios (alta, edición, baja).
-- ABM de planes (nombre, período, precio).
-- Asignación de plan a socio y vista de vencimiento.
+- ABM de planes (nombre, precio en centavos, duración configurable; borrado bloqueado si hay socios asignados).
+- ABM de socios (alta con contraseña definida por staff, edición, reset de contraseña) con teléfono y notas.
+- Asignación de plan a socio y vencimiento calculado (fecha de hoy + duración); estado derivado *Sin plan / Activo / Vencido*.
+- Búsqueda por nombre/email/teléfono; roles: admin gestiona, recepción solo ve.
+- "Mi cuenta" para el socio (su plan, vencimiento y estado) y stats reales en el dashboard.
+- Migraciones versionadas (`drizzle/0001`: tabla `plans` + columnas de plan en `users`), runner propio al arranque.
 
-Deja funcionando: alta de un socio con plan y consulta de su vencimiento desde el panel.
+Deja funcionando: plan → socio → login del socio con su "Mi cuenta"; recepción consulta el padrón sin editar.
 
 ## Release 2 — Pagos
 

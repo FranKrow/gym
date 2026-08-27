@@ -7,6 +7,7 @@ const navPorRol: Record<Role, { href: string; label: string }[]> = {
   admin: [
     { href: "/", label: "Inicio" },
     { href: "/socios", label: "Socios" },
+    { href: "/planes", label: "Planes" },
     { href: "/pagos", label: "Pagos" },
     { href: "/clases", label: "Clases" },
     { href: "/checkin", label: "Check-in" },
@@ -18,7 +19,7 @@ const navPorRol: Record<Role, { href: string; label: string }[]> = {
     { href: "/pagos", label: "Pagos" },
     { href: "/clases", label: "Clases" },
   ],
-  socio: [{ href: "/", label: "Mi cuenta" }],
+  socio: [{ href: "/mi-cuenta", label: "Mi cuenta" }],
 };
 
 const rolLabel: Record<Role, string> = {

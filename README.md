@@ -4,18 +4,24 @@ My Gym es un sistema de gestión para un gimnasio de menos de 100 socios: socios
 
 La app es Next.js 16 (App Router) + TypeScript + Tailwind CSS v4, con Drizzle ORM + SQLite y next-auth v5. Se despliega en un VPS con Dokploy (Docker multi-stage, TLS y reverse proxy automáticos con Traefik). Dominio: https://gym.dafc.dev
 
-## Estado actual: Release 0 (scaffold)
+## Estado actual: Release 1 (socios y planes)
 
-La base del proyecto. Entrega hoy:
+El proyecto está **desplegado en producción** (https://gym.dafc.dev) vía Dokploy, con redeploy automático desde `main`. Entregado y verificado:
 
-- Proyecto Next.js 16 con App Router, React 19 y TypeScript.
-- Base SQLite inicializada al arranque del server (`CREATE TABLE IF NOT EXISTS`) con la tabla `users` y el seed del primer admin desde variables de entorno.
-- Autenticación con next-auth v5 (sesiones JWT, roles `admin` | `recepcion` | `socio`).
-- Protección de rutas server-side y validación de entrada con zod.
-- Dirección visual aprobada (carbón, hormigón, naranja seguridad) aplicada al shell del panel (sidebar + topbar).
-- Dockerfile multi-stage con output standalone, listo para Dokploy.
+- **Release 0 — Scaffold:** auth con roles (JWT), shell del panel, Dockerfile multi-stage (output standalone) + volumen persistente.
+- **Release 1 — Socios y planes:** ABM de planes y socios, asignación de plan con vencimiento calculado y estado derivado (Sin plan / Activo / Vencido), búsqueda, "Mi cuenta" para el socio, stats reales en el dashboard y **migraciones versionadas** aplicadas al arranque (`src/db/migrate.ts`).
 
 El plan completo de releases está en [docs/04-roadmap.md](docs/04-roadmap.md).
+
+## Dónde quedamos (próximo paso)
+
+**Release 2 — Pagos + ficha física (pendiente de implementar).** Alcance ya acordado:
+
+- **Pagos:** registrar pago en **efectivo o transferencia** (admin y recepción). El nuevo vencimiento se extiende desde el **vencimiento actual** si el socio sigue activo, o **desde hoy** si está vencido. Lista de morosos, historial de pagos y recaudación del mes (dashboard con stats reales).
+- **Ficha física:** histórico de mediciones por socio — **altura (cm), peso (kg), grasa corporal (%), cintura (cm), % músculo y notas** — visto como tabla cronológica + último valor destacado en `/socios/[id]` y resumen solo-lectura en "Mi cuenta".
+- **Datos de prueba (scripts):** `scripts/seed-demo.mjs` (3 planes "Demo …" + 10 socios `gym1@gym.dafc.dev` … `gym10` con password `password!`, plus mediciones/pagos aleatorios) y `scripts/delete-demo.mjs` (los elimina todos y deja solo el admin). Se ejecutan localmente con `node scripts/…` y en prod por **Dokploy → Advanced → Run Command** (la BD vive en el volumen `/data`).
+
+Los detalles y decisiones están en [docs/04-roadmap.md](docs/04-roadmap.md).
 
 ## Requisitos
 

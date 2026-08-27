@@ -6,7 +6,7 @@ Cada release termina con su deploy en Dokploy y la verificación en producción 
 | --- | --- | --- |
 | 0 | Scaffold | base del proyecto, auth, datos iniciales, shell del panel, deploy |
 | 1 | Socios y planes | ABM de socios y planes, vencimientos |
-| 2 | Pagos | cobro, deuda, historial, reportes económicos |
+| 2 | Pagos y ficha física | cobro, deuda, historial, reportes económicos, mediciones |
 | 3 | Clases y reservas | agenda con cupo, reservas y cancelaciones |
 | 4 | Control de acceso | check-in entrada/salida, bloqueo por plan vencido |
 | 5 | Pulido | portal de socios refinado, reportes, detalles de UX |
@@ -40,18 +40,22 @@ Entregables clave:
 
 Deja funcionando: plan → socio → login del socio con su "Mi cuenta"; recepción consulta el padrón sin editar.
 
-## Release 2 — Pagos
+## Release 2 — Pagos y ficha física (pendiente de implementar)
 
-**Objetivo:** cobrar cuotas y saber quién y cuánto debe.
+**Objetivo:** cobrar cuotas, saber quién y cuánto debe, y llevar el histórico de avance físico de cada socio.
 
-Entregables clave:
+Entregables clave — alcance **ya acordado con el dueño**:
 
-- Registro de pagos (efectivo / transferencia).
-- Deuda automática por socio según vencimiento.
-- Historial de pagos por socio.
-- Reporte de ingresos y listado de morosos.
+- **Pagos** (`payments`): registrar pago en **efectivo o transferencia** (admin y recepción). Form en `/pagos` con socio, plan y monto editable (default = precio del plan).
+  - Regla de renovación: `nuevoVencimiento = max(vencimientoActual, hoy) + duraciónDelPlan` (activo → acumula días; vencido → arranca de hoy). Un pago asigna el plan al socio si no lo tenía.
+  - Lista de **morosos** (vencidos ordenados por atraso), **historial** de pagos recientes y **recaudación del mes**.
+  - Dashboard con stats reales: socios activos, recaudación del mes, morosos, sin plan (remplaza los valores de ejemplo).
+- **Ficha física** (`body_metrics`): histórico por socio con **altura (cm), peso (kg), grasa corporal (%), cintura (cm), % músculo y notas**. En `/socios/[id]` se muestra tabla cronológica descendente + último valor destacado; "Mi cuenta" muestra el resumen al socio (solo lectura). Registran admin y recepción.
+- **Migración `0002`**: tablas `payments` y `body_metrics` (el runner aplica lo pendiente solo).
+- **Datos de prueba (scripts):** `scripts/seed-demo.mjs` (3 planes "Demo …" + 10 socios `gym1@gym.dafc.dev`…`gym10` con password `password!`, mezcla de activos/vencidos/sin plan y 2–4 mediciones por socio) y `scripts/delete-demo.mjs` (borra socios demo, sus pagos/mediciones y planes "Demo"; deja solo el admin). El `Dockerfile` copia `scripts/` para ejecutarlos en el contenedor (Run Command, ver docs/03 §8).
+- **Verificación al terminar:** `tsc`, `eslint`, `build`; migración 0002 sobre BD con datos de R1 (standalone); seed + delete contra BD temporal; pago que extiende vencimiento según la regla.
 
-Deja funcionando: cobrar la cuota de un socio y ver la deuda del gimnasio en el día.
+Deja funcionando: cobrar la cuota de un socio y ver la deuda del gimnasio en el día; registrar mediciones y ver el avance por socio.
 
 ## Release 3 — Clases y reservas
 

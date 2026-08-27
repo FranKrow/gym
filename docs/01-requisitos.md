@@ -16,7 +16,7 @@ El panel está completamente en español y apunta a ser usable por alguien parad
 | Rol | Descripción |
 | --- | --- |
 | `admin` | Dueño/administrador. Control total: gestiona socios, planes y precios, usuarios de recepción, clases, pagos y reportes. Ve toda la operación. |
-| `recepcion` | Personal de mostrador. Hace check-in de entrada/salida, cobra cuotas, da de alta socios con un plan estándar. No administra precios ni elimina información. |
+| `recepcion` | Personal de mostrador. Hace check-in de entrada/salida, cobra cuotas, registra pagos y mediciones, da de alta socios con un plan estándar. No administra precios ni elimina información. |
 | `socio` | Portal propio del socio: ve sus cuotas y vencimientos, su historial de pagos, y reserva o cancela clases. Solo ve sus propios datos, no los del gimnasio. |
 
 ## Módulos y prioridades
@@ -28,6 +28,7 @@ Cada módulo tiene una prioridad que corresponde a una release; ver [docs/04-roa
 | Autenticación y usuarios | login, sesiones, roles, alta de usuarios | 1 | R0 (scaffold) |
 | Socios y planes | ABM de socios, planes, asignación, vencimientos | 2 | R1 |
 | Pagos | cobro de cuotas, deuda automática, historial, ingresos y morosos | 3 | R2 |
+| Ficha física | mediciones por socio con histórico (altura, peso, grasa corporal, cintura, % músculo) como seguimiento de avance | 3 | R2 |
 | Clases y reservas | agenda con cupo, reservas y cancelaciones | 4 | R3 |
 | Control de acceso | check-in de recepción, entrada/salida, bloqueo por plan vencido | 5 | R4 |
 | Pulido | portal de socios refinado, reportes, detalles de UX | 6 | R5 |

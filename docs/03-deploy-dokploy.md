@@ -66,7 +66,15 @@ Este es el paso que evita perder la base en cada redeploy (ver troubleshooting).
 - Con el repo conectado, un push a `main` dispara el redeploy (webhook / integración del Git Provider de Dokploy).
 - Después de cada release hay que confirmar en prod que el deploy terminó bien y que la base sigue intacta.
 
-### 8. Troubleshooting
+### 8. Correr comandos en el contenedor (Run Command)
+
+La base vive en el volumen `/data` montado dentro del contenedor, así que los comandos que escriben en la BD se ejecutan **dentro del contenedor**: **Advanced → Run Command**, con el node de la imagen (`cmd` deja la imagen como está, solo corre el comando). La imagen incluye `scripts/` (copiado por el `Dockerfile`) precisamente para esto.
+
+- Datos de prueba (Release 2): `node scripts/seed-demo.mjs` crea 3 planes "Demo …", 10 socios `gym1@gym.dafc.dev` … `gym10` (password `password!` para todos) con planes, mediciones y pagos aleatorios.
+- Para limpiar tras probar: `node scripts/delete-demo.mjs` borra esos socios, sus pagos y mediciones y los planes "Demo", dejando solo el admin.
+- En local (opcional): `node scripts/seed-demo.mjs` corre contra el `DB_PATH` local.
+
+### 9. Troubleshooting
 
 | Síntoma | Causa probable | Solución |
 | --- | --- | --- |

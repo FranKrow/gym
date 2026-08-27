@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-carbon: #1b1e22;
+  --color-hormigon: #e8e6e1;
+  --color-naranja: #ff4d00;
+  --color-gris: #9aa0a6;
+  --color-blanco: #ffffff;
+}
+
+@theme inline {
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+}
+
+@utility hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-naranja) 0 14px,
+    var(--color-blanco) 14px 28px
+  );
+}
+
+body {
+  @apply bg-hormigon font-sans text-carbon antialiased;
+}

@@ -1,0 +1,88 @@
+# My Gym
+
+My Gym es un sistema de gestión para un gimnasio de menos de 100 socios: socios, mensualidades, clases y control de acceso. Panel web interno completamente en español, pensado para un gimnasio chico operado por administración y recepción en mostrador.
+
+La app es Next.js 16 (App Router) + TypeScript + Tailwind CSS v4, con Drizzle ORM + SQLite y next-auth v5. Se despliega en un VPS con Dokploy (Docker multi-stage, TLS y reverse proxy automáticos con Traefik). Dominio: https://gym.dafc.dev
+
+## Estado actual: Release 0 (scaffold)
+
+La base del proyecto. Entrega hoy:
+
+- Proyecto Next.js 16 con App Router, React 19 y TypeScript.
+- Base SQLite inicializada al arranque del server (`CREATE TABLE IF NOT EXISTS`) con la tabla `users` y el seed del primer admin desde variables de entorno.
+- Autenticación con next-auth v5 (sesiones JWT, roles `admin` | `recepcion` | `socio`).
+- Protección de rutas server-side y validación de entrada con zod.
+- Dirección visual aprobada (carbón, hormigón, naranja seguridad) aplicada al shell del panel (sidebar + topbar).
+- Dockerfile multi-stage con output standalone, listo para Dokploy.
+
+El plan completo de releases está en [docs/04-roadmap.md](docs/04-roadmap.md).
+
+## Requisitos
+
+- Node.js 24 o superior
+- npm
+
+## Puesta en marcha local
+
+1. Copiar la configuración y ponerle valores reales (aunque sean locales):
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Claves principales:
+
+   | Variable | Uso |
+   | --- | --- |
+   | `AUTH_SECRET` | secreto de firma de sesiones (generar con `openssl rand -base64 32`) |
+   | `AUTH_URL` | URL base de la app (`http://localhost:3000` en local) |
+   | `NEXTAUTH_URL` | alias de la anterior |
+   | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | primer usuario admin, creado en el arranque si no existe |
+   | `DB_PATH` | ruta del archivo SQLite (`./data/gym.db` en local) |
+
+2. Instalar dependencias:
+
+   ```bash
+   npm install
+   ```
+
+   Si npm bloquea los scripts de instalación de paquetes con binarios nativos, aprobarlos con `npm approve-scripts` o `npm install --install-scripts`.
+
+3. Correr en modo desarrollo:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Abrir `http://localhost:3000` e iniciar sesión en `/login` con el usuario admin definido en `ADMIN_EMAIL` / `ADMIN_PASSWORD`. En el primer arranque el server crea la base de datos y el admin.
+
+Los archivos `.env*` no se versionan (ver `.gitignore`).
+
+## Scripts útiles
+
+| Comando | Para qué sirve |
+| --- | --- |
+| `npm run dev` | servidor de desarrollo |
+| `npm run build` | build de producción |
+| `npm start` | sirve el build de producción |
+| `npm run lint` | ESLint |
+
+## Estructura del repo
+
+| Ruta | Contenido |
+| --- | --- |
+| `src/app` | rutas y páginas (App Router) |
+| `public/` | assets estáticos |
+| `Dockerfile` | imagen multi-stage de producción (output standalone) para Dokploy |
+| `docs/` | documentación del proyecto |
+
+## Deploy
+
+El deploy en producción (Dokploy, dominio, volumen de base, TLS) está documentado en [docs/03-deploy-dokploy.md](docs/03-deploy-dokploy.md).
+
+## Documentación
+
+- [docs/01-requisitos.md](docs/01-requisitos.md) — alcance, roles y dirección visual.
+- [docs/02-arquitectura.md](docs/02-arquitectura.md) — stack, modelo de datos y decisiones técnicas.
+- [docs/03-deploy-dokploy.md](docs/03-deploy-dokploy.md) — deploy en Dokploy paso a paso.
+- [docs/04-roadmap.md](docs/04-roadmap.md) — plan de releases.

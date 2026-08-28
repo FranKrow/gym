@@ -5,9 +5,11 @@ import { redirect } from "next/navigation";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { plans, users } from "@/db/schema";
+import { bodyMetrics, plans, users } from "@/db/schema";
 import { requireRole } from "@/lib/auth-guards";
 import {
+  limpiarMedicion,
+  medicionSchema,
   normalizeFields,
   resetPasswordSchema,
   socioCreateSchema,
@@ -132,4 +134,22 @@ export async function resetPassword(formData: FormData) {
 
   revalidatePath(`/socios/${id}`);
   redirect(`/socios/${id}`);
+}
+
+export async function registrarMedicion(formData: FormData) {
+  await requireRole("admin", "recepcion");
+  const raw = limpiarMedicion(Object.fromEntries(formData));
+  const parsed = medicionSchema.safeParse({ ...raw, userId: raw.userId ?? NaN });
+  if (!parsed.success) return redirect(errorUrl("/socios"));
+
+  const { userId, measuredAt: ma, ...rest } = parsed.data;
+  const measuredAt = ma ?? Date.now();
+
+  db.insert(bodyMetrics)
+    .values({ userId, measuredAt, ...rest })
+    .run();
+
+  revalidatePath(`/socios/${userId}`);
+  revalidatePath("/mi-cuenta");
+  redirect(`/socios/${userId}`);
 }

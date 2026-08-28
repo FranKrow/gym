@@ -34,7 +34,7 @@ next server (contenedor Docker, output standalone, archivo server.js)
 
 ## Modelo de datos
 
-### Actual (Release 1)
+### Actual (Release 2)
 
 Esquema versionado con **migraciones**: los `.sql` generados por `drizzle-kit generate` se aplican en orden al arrancar el server (runner propio en `src/db/migrate.ts`, tabla `drizzle_migrations` que registra cuáles ya corrieron). Reemplaza la corrección "lite" de Release 0 (`CREATE TABLE IF NOT EXISTS`); al migrar de una BD vieja, el runner detecta la tabla `users` ya existente y marca la migración `0000` como aplicada para no fallar.
 
@@ -42,30 +42,25 @@ Esquema versionado con **migraciones**: los `.sql` generados por `drizzle-kit ge
 | --- | --- | --- |
 | `users` | `id`, `name`, `email` (unique), `passwordHash`, `role` (`admin`\|`recepcion`\|`socio`), `createdAt`, `updatedAt`, `phone?`, `notes?`, `planId?` (FK a `plans`), `planExpiresAt?` | las columnas nuevas son nullable (ALTER seguro sobre BD con datos) |
 | `plans` | `id`, `name`, `priceCents` (entero, dinero en centavos), `durationDays`, `createdAt`, `updatedAt` | membresías con duración configurable |
+| `payments` | `id`, `userId` (FK users, cascade), `amountCents`, `method` (`efectivo\|transferencia`), `planId` (FK plans, nullable), `paidUntil`, `createdAt` | cada pago guarda el vencimiento que cubre (`paidUntil`) |
+| `body_metrics` | `id`, `userId` (FK users, cascade), `measuredAt`, `alturaCm?`, `pesoKg?`, `grasaPct?`, `cinturaCm?`, `musculoPct?`, `notas?` | el histórico son todas las filas por socio; la última es la ficha vigente |
 
-El estado del socio es **derivado**: `planExpiresAt` nulo → *Sin plan*; futuro → *Activo*; pasado → *Vencido*. No hay histórico todavía (llega con pagos en Release 2).
+El estado del socio es **derivado**: `planExpiresAt` nulo → *Sin plan*; futuro → *Activo*; pasado → *Vencido*. El histórico de cobros y mediciones vive en `payments` y `body_metrics`.
 
 En el arranque también se siembra el primer admin a partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD` si aún no existe (bootstrap de un solo uso).
 
-### Previsto (Release 2)
+Regla de renovación al registrar un pago (acordada): `nuevoVencimiento = max(vencimientoActual, hoy) + duraciónDelPlan`. Si el socio está activo acumula días; si está vencido o sin plan, arranca de hoy. El monto editable del cobro es solo registro (historial y recaudación); el vencimiento siempre suma la duración completa del plan. Un pago asigna el plan al socio si no lo tenía.
 
-Dos tablas nuevas, aplicadas por la migración `0002` con el mismo runner del arranque:
+La UI de cobro es un solo componente (`RegistrarPagoForm`, server component) reutilizado por `/pagos` y la ficha; todos los popups comparten `DialogButton` (elemento `<dialog>` nativo, centrado y con cierre por click afuera). El cobro lanzado desde un moroso lleva un campo oculto `ok` con el destino post-pago, validado en el server como `^/socios/\d+$`, para redirigir de vuelta a la ficha del socio.
 
-| Tabla | Columnas | Notas |
-| --- | --- | --- |
-| `payments` | `id`, `userId` (FK users), `amountCents`, `method` (`efectivo\|transferencia`), `planId` (FK plans, nullable), `paidUntil`, `createdAt` | cada pago guarda el vencimiento que cubre (`paidUntil`) |
-| `body_metrics` | `id`, `userId` (FK users), `measuredAt`, `alturaCm?`, `pesoKg?`, `grasaPct?`, `cinturaCm?`, `musculoPct?`, `notas?` | el histórico es todas las filas por socio; la última es la ficha vigente |
-
-Regla de renovación al registrar un pago (acordada): `nuevoVencimiento = max(vencimientoActual, hoy) + duraciónDelPlan`. Si el socio está activo acumula días; si está vencido, arranca de hoy.
-
-**Datos de prueba:** `scripts/seed-demo.mjs` crea planes "Demo …" y 10 socios `gym1@gym.dafc.dev` … `gym10` (password `password!`) con mediciones y pagos aleatorios; `scripts/delete-demo.mjs` los elimina dejando solo el admin. Son comandos manuales (no corren en el arranque); el `Dockerfile` copia `scripts/` a la imagen para poder ejecutarlos en el contenedor desde Dokploy (Run Command), donde la BD del volumen está montada.
+**Datos de prueba:** `scripts/seed-demo.mjs` crea planes "Demo …" y 10 socios `gym1@gym.dafc.dev` … `gym10` (password `password!`) con mediciones y pagos; `scripts/delete-demo.mjs` los elimina dejando solo el admin. Son comandos manuales (no corren en el arranque); el `Dockerfile` copia `scripts/` a la imagen para poder ejecutarlos en el contenedor desde Dokploy (Run Command), donde la BD del volumen está montada.
 
 ### Evolución prevista (nombres, sin detallar)
 
 | Release | Nuevas tablas |
 | --- | --- |
 | R1 | `plans` + columnas de plan en `users` (hecho) |
-| R2 | `payments` y `body_metrics` |
+| R2 | `payments` y `body_metrics` (hecho) |
 | R3 | `clases` y `bookings` (reservas) |
 | R4 | `checkins` |
 

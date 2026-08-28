@@ -17,6 +17,7 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/scripts ./scripts
 RUN mkdir -p /data && chown -R nextjs:nodejs /data
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0

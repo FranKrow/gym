@@ -15,6 +15,13 @@
       "when": 1787868863397,
       "tag": "0001_magical_mentallo",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1787932808425,
+      "tag": "0002_bitter_scourge",
+      "breakpoints": true
     }
   ]
 }

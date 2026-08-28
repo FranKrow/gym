@@ -1,10 +1,10 @@
-const moneyFormatter = new Intl.NumberFormat("es", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+const moneyFormatter = new Intl.NumberFormat("es-MX", {
+  style: "currency",
+  currency: "MXN",
 });
 
 export function formatMoney(cents: number): string {
-  return `$${moneyFormatter.format(cents / 100)}`;
+  return moneyFormatter.format(cents / 100);
 }
 
 export function formatDate(ts: number): string {

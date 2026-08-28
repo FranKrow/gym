@@ -65,7 +65,51 @@ export const socioSearchSchema = z.object({
   q: z.string().trim().max(80, "Máximo 80 caracteres").default(""),
 });
 
+export const registrarPagoSchema = z.object({
+  userId: z.coerce.number().int().positive(),
+  planId: z.coerce.number().int().positive(),
+  monto: z.coerce.number().min(0).optional(),
+  method: z.enum(["efectivo", "transferencia"]),
+});
+
+export const medicionSchema = z.object({
+  userId: z.coerce.number().int().positive(),
+  measuredAt: z.coerce.number().int().positive().optional(),
+  alturaCm: z.coerce.number().min(30).max(250).optional(),
+  pesoKg: z.coerce.number().min(15).max(400).optional(),
+  grasaPct: z.coerce.number().min(0).max(90).optional(),
+  cinturaCm: z.coerce.number().min(10).max(300).optional(),
+  musculoPct: z.coerce.number().min(0).max(90).optional(),
+  notas: z.string().max(500).optional(),
+});
+
+export function limpiarMedicion(raw: Record<string, unknown>) {
+  const num = (v: unknown): number | undefined => {
+    if (typeof v !== "string" || v.trim() === "") return undefined;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  return {
+    userId: num(raw.userId) ?? undefined,
+    measuredAt:
+      typeof raw.measuredAt === "string" && raw.measuredAt.trim() !== ""
+        ? new Date(raw.measuredAt + "T12:00:00").getTime() || undefined
+        : undefined,
+    alturaCm: num(raw.alturaCm),
+    pesoKg: num(raw.pesoKg),
+    grasaPct: num(raw.grasaPct),
+    cinturaCm: num(raw.cinturaCm),
+    musculoPct: num(raw.musculoPct),
+    notas:
+      typeof raw.notas === "string" && raw.notas.trim() !== ""
+        ? raw.notas.trim()
+        : undefined,
+  };
+}
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type PlanInput = z.infer<typeof planSchema>;
 export type SocioCreateInput = z.infer<typeof socioCreateSchema>;
 export type SocioEditInput = z.infer<typeof socioEditSchema>;
+export type RegistrarPagoInput = z.infer<typeof registrarPagoSchema>;
+export type MedicionInput = z.infer<typeof medicionSchema>;

@@ -40,7 +40,7 @@ Entregables clave:
 
 Deja funcionando: plan → socio → login del socio con su "Mi cuenta"; recepción consulta el padrón sin editar.
 
-## Release 2 — Pagos y ficha física (pendiente de implementar)
+## Release 2 — Pagos y ficha física (entregada)
 
 **Objetivo:** cobrar cuotas, saber quién y cuánto debe, y llevar el histórico de avance físico de cada socio.
 
@@ -51,6 +51,7 @@ Entregables clave — alcance **ya acordado con el dueño**:
   - Lista de **morosos** (vencidos ordenados por atraso), **historial** de pagos recientes y **recaudación del mes**.
   - Dashboard con stats reales: socios activos, recaudación del mes, morosos, sin plan (remplaza los valores de ejemplo).
 - **Ficha física** (`body_metrics`): histórico por socio con **altura (cm), peso (kg), grasa corporal (%), cintura (cm), % músculo y notas**. En `/socios/[id]` se muestra tabla cronológica descendente + último valor destacado; "Mi cuenta" muestra el resumen al socio (solo lectura). Registran admin y recepción.
+- **Pulido UX del release:** `/pagos` con dos stats (recaudación del mes + morosos), atajo **"Cobrar"** por fila de moroso (popup con el socio y su plan ya precargados, y que vuelve a la ficha tras cobrar) e historial **paginado de 5**. La ficha del socio usa popups (`<dialog>`) para editar / cobrar / medir / resetear password; el **email no es editable** (es el identificador de login) y el formulario de mediciones viene precargado con la fecha de hoy y la última medición del socio.
 - **Migración `0002`**: tablas `payments` y `body_metrics` (el runner aplica lo pendiente solo).
 - **Datos de prueba (scripts):** `scripts/seed-demo.mjs` (3 planes "Demo …" + 10 socios `gym1@gym.dafc.dev`…`gym10` con password `password!`, mezcla de activos/vencidos/sin plan y 2–4 mediciones por socio) y `scripts/delete-demo.mjs` (borra socios demo, sus pagos/mediciones y planes "Demo"; deja solo el admin). El `Dockerfile` copia `scripts/` para ejecutarlos en el contenedor (Run Command, ver docs/03 §8).
 - **Verificación al terminar:** `tsc`, `eslint`, `build`; migración 0002 sobre BD con datos de R1 (standalone); seed + delete contra BD temporal; pago que extiende vencimiento según la regla.

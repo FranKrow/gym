@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { plans, users } from "@/db/schema";
+import { bodyMetrics, plans, users } from "@/db/schema";
 import { EstadoBadge } from "@/components/estado-badge";
 import { requireAuth } from "@/lib/auth-guards";
 import { formatDate } from "@/lib/format";
@@ -16,6 +16,13 @@ export default async function MiCuentaPage() {
   const plan = user.planId
     ? db.select().from(plans).where(eq(plans.id, user.planId)).get()
     : undefined;
+
+  const ultimaMedicion = db
+    .select()
+    .from(bodyMetrics)
+    .where(eq(bodyMetrics.userId, id))
+    .orderBy(desc(bodyMetrics.measuredAt))
+    .get() ?? null;
 
   return (
     <>
@@ -51,6 +58,46 @@ export default async function MiCuentaPage() {
             </dd>
           </div>
         </dl>
+      </section>
+
+      <section className="mt-8 max-w-xl border border-gris bg-blanco p-5">
+        <h2 className="font-display text-xl font-bold uppercase">Ficha física</h2>
+        {ultimaMedicion ? (
+          <dl className="mt-4 grid gap-3 text-sm">
+            <div>
+              <dt className="text-gris">Fecha</dt>
+              <dd>{formatDate(ultimaMedicion.measuredAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-gris">Altura</dt>
+              <dd>{ultimaMedicion.alturaCm ?? "—"}{ultimaMedicion.alturaCm !== null ? " cm" : ""}</dd>
+            </div>
+            <div>
+              <dt className="text-gris">Peso</dt>
+              <dd>{ultimaMedicion.pesoKg ?? "—"}{ultimaMedicion.pesoKg !== null ? " kg" : ""}</dd>
+            </div>
+            <div>
+              <dt className="text-gris">Grasa</dt>
+              <dd>{ultimaMedicion.grasaPct ?? "—"}{ultimaMedicion.grasaPct !== null ? " %" : ""}</dd>
+            </div>
+            <div>
+              <dt className="text-gris">Cintura</dt>
+              <dd>{ultimaMedicion.cinturaCm ?? "—"}{ultimaMedicion.cinturaCm !== null ? " cm" : ""}</dd>
+            </div>
+            <div>
+              <dt className="text-gris">Músculo</dt>
+              <dd>{ultimaMedicion.musculoPct ?? "—"}{ultimaMedicion.musculoPct !== null ? " %" : ""}</dd>
+            </div>
+            {ultimaMedicion.notas ? (
+              <div>
+                <dt className="text-gris">Notas</dt>
+                <dd className="whitespace-pre-wrap">{ultimaMedicion.notas}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : (
+          <p className="mt-4 text-sm text-gris">Sin mediciones registradas.</p>
+        )}
       </section>
     </>
   );

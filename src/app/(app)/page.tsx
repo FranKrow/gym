@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
-import { and, count, eq, gt, isNull, lt } from "drizzle-orm";
+import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { plans, users } from "@/db/schema";
+import { users } from "@/db/schema";
 import { requireAuth } from "@/lib/auth-guards";
+import { formatMoney } from "@/lib/format";
+import { morosos, recaudacionMes } from "@/lib/pagos";
 
 function dashboardStats() {
   const now = Date.now();
@@ -12,25 +14,18 @@ function dashboardStats() {
       .from(users)
       .where(and(eq(users.role, "socio"), gt(users.planExpiresAt, now)))
       .get()?.c ?? 0;
-  const vencidos =
-    db
-      .select({ c: count() })
-      .from(users)
-      .where(and(eq(users.role, "socio"), lt(users.planExpiresAt, now)))
-      .get()?.c ?? 0;
   const sinPlan =
     db
       .select({ c: count() })
       .from(users)
       .where(and(eq(users.role, "socio"), isNull(users.planExpiresAt)))
       .get()?.c ?? 0;
-  const planesActivos = db.select({ c: count() }).from(plans).get()?.c ?? 0;
 
   return [
-    { label: "Socios activos", valor: activos },
-    { label: "Socios vencidos", valor: vencidos },
-    { label: "Sin plan", valor: sinPlan },
-    { label: "Planes activos", valor: planesActivos },
+    { label: "Socios activos", valor: String(activos) },
+    { label: "Recaudación del mes", valor: formatMoney(recaudacionMes()) },
+    { label: "Morosos", valor: String(morosos().length) },
+    { label: "Sin plan", valor: String(sinPlan) },
   ];
 }
 
